@@ -142,7 +142,7 @@ class Array {
 
         bool operator==(const Array other) const {    // операторы сравнения
             if (size != other.size) return false;
-            for (const auto& i : array) {
+            for (int i = 0; i < size; ++i) {
                 if (!(array[i] == other.array[i])) return false;
             }
             return true;
