@@ -3,58 +3,37 @@
 
 int main() {
 
-    Array<int> arr(15), arr1(15);
+    Array<int> arr(15), arr1(15), arr2(15);
 
-    for (int i = 0; i<15; ++i) {
-        arr[i] = i + 10;
+    for (int i = 0; i < 15; ++i) {
+        arr[i] = i*4;
+        arr1[i] = i*2;
     }
 
-    std::cout << "first array: " << arr << std::endl;
+    std::cout << arr << "\n" << arr1 << "\n";
 
-    for (int i = 0; i<15; ++i) {
-        arr1[i] = i + 20;
+    std::cout << "the third element: " << arr[3] << std::endl;
+
+    std::cout << (arr==arr1 ? "arrays are equivalent" : "arrays are different") << std::endl;
+
+    arr += 1;
+    std::cout << "addition of a number 1: " << arr << "\n";
+
+    arr+=arr1;
+    std::cout << "two arrays addition: " << arr << std::endl;
+
+    for (const auto& i : arr) {
+        std::cout << i << ", ";
+    }
+    std::cout << std::endl;
+
+    for (auto& i : arr2) {
+        i = 1;
     }
 
-    std::cout << "second array: " << arr1 << std::endl;
+    std::cout << arr2;
+    
 
-    std::cout << "array distance: " << arr.dist(arr1) << std::endl;
-
-
-    // intArray arr(10);
-
-    // arr.set(2, 28);
-    // arr.set(4, 20);
-    // arr.set(9, 11);
-    // arr.set(1, 15);
-    // arr.set(7, 89);
-
-    // std::cout << "array of ten objects:\n";
-    // arr.print();
-
-    // std::cout << "printing some indexes: ";
-    // std::cout << arr.get(2) << " "
-    // << arr.get(3) << " "
-    // << arr.get(0) << std::endl;
-
-    // intArray arr_n = arr;
-    // arr_n.set(2, 10);
-    // arr_n.set(3, 20);
-    // std::cout << "original array:\n";
-    // arr.print();
-    // std::cout << "copied and changed array:\n";
-    // arr_n.print();
-
-    // arr_n.append(14);
-    // std::cout << "adding an element to the back:\n";
-    // arr_n.print();
-
-    // std::cout << "arr1 = arr1 + arr2: ";
-    // arr.add(arr_n);
-    // arr.print();
-
-    // std::cout << "arr2 = arr2 - arr1: ";
-    // arr_n.sub(arr);
-    // arr_n.print();
 
     return 0;
 }

@@ -7,6 +7,31 @@ class Array {
     private:
         T* array;
         int size;
+
+        class ArrayElProxy {    // прокси класс элемента массива
+            private:
+                Array& owner;
+                int index;
+
+                void checkRange() const {    // проверка на соответствие индекса границам
+                    if (index < 0 || index >= owner.size)
+                        throw std::out_of_range("out of array bounds");
+                }
+            public:
+                ArrayElProxy (Array& owner, int index) : owner(owner), index(index) {}  // передача значений owner'а
+                
+                operator T() const {    // оператор неявного изменения типа, т.к. возвращаемый элемент будет не T, а прокси типа
+                    checkRange();
+                    return owner.array[index];
+                }
+
+                ArrayElProxy& operator=(T value) {    // присвоение через set
+                    owner.set(index, value);
+                    return *this;
+                }
+                
+        };
+
     public:
         Array(int size) {
             if (size <= 0)
@@ -28,15 +53,11 @@ class Array {
                 this->array = nullptr;
                 return;
             }
-            this->array = new int[copied.size];
+            this->array = new T[copied.size];
             for (int i = 0; i < copied.size; ++i) this->array[i] = copied.array[i];   
         }
 
         void print() const {
-            // if (size == 0) {
-            //     std::cout << "array is empty" << std::endl;    // здесь exception не нужон, тк есть в конструкторе
-            //     return;                                        // вообще вроде не нужны эти строчки
-            // }
             for (int i = 0; i < size; ++i) {
                 if (i+1 < size) std::cout << array[i] << " ";
                 else std::cout << array[i] << std::endl;
@@ -44,10 +65,9 @@ class Array {
         }
 
         void set(int index, T value) {
-            if constexpr (std::is_same_v<T, int>) {    //проверка только для интов
-                if (index < 0 || index >= size)
-                    throw std::out_of_range("out of array bounds");
-
+            if (index < 0 || index >= size)
+                throw std::out_of_range("out of array bounds");
+            if constexpr (std::is_same_v<T, int>) {
                 if (value < -100 || value > 100)
                     throw std::invalid_argument("value exceeds the limits (-100 <= value <= 100)");
             }
@@ -98,14 +118,17 @@ class Array {
             } else throw std::bad_typeid("not an integer");
         }
 
-        // перегрузка оператора [] для вывода в терминал
-        T& operator[](int index) {
+        ArrayElProxy operator[](int index) {    // не константный оператор [] для присвоения через =
+            return ArrayElProxy(*this, index);  // используется класс прокси элемента для реализации проверок
+        }
+
+        const T& operator[](int index) const {      //работает только как геттер
+            if (index < 0 || index >= size)
+                throw std::out_of_range("out of array bounds");
             return array[index];
         }
 
-        const T& operator[](int index) const {
-            return array[index];
-        }
+
 
         friend std::ostream& operator<<(std::ostream& out, const Array& array) { // 3 часть, задание 2 (вывод в терминал)
             for (int i = 0; i < array.size; ++i) {
@@ -115,7 +138,63 @@ class Array {
             return out;
         }
 
-        float dist(Array& other) const { //3 часть, задание 3
+/////////////////////////////////
+
+        bool operator==(const Array other) const {    // операторы сравнения
+            if (size != other.size) return false;
+            for (int i = 0; i < size; ++i) {
+                if (!(array[i] == other.array[i])) return false;
+            }
+            return true;
+        }
+
+        bool operator!=(const Array other) const {
+            return !(*this == other);
+        }
+
+        Array& operator+=(const Array& other) {
+            static_assert(std::is_arithmetic_v<T>, "arithmetic type required for +=");
+            if (other.size < size) {
+                for (int i = 0; i < other.size; ++i) array[i] += other.array[i];
+                return *this;
+            }
+            for (int i = 0; i < size; ++i) array[i] += other.array[i];
+            return *this;
+        }
+        
+        Array& operator-=(const Array& other) {
+            static_assert(std::is_arithmetic_v<T>, "arithmetic type required for -=");
+            if (other.size < size) {
+                for (int i = 0; i < other.size; ++i) array[i] -= other.array[i];
+                return *this;
+            }
+            for (int i = 0; i < size; ++i) array[i] -= other.array[i];
+            return *this;
+        }
+
+        Array& operator+=(T value) {
+            for (int i = 0; i < size; ++i)
+                array[i] += value;
+            return *this;
+        }
+
+        Array& operator-=(T value) {
+            for (int i = 0; i < size; ++i)
+                array[i] -= value;
+            return *this;
+        }
+
+        // для неконстантного Array что бы можно было менять  
+        T* begin() { return array; }
+        T* end() { return array + size; }
+
+        // для константного Array типа "for (const auto& i : array)"
+        const T* begin() const {return array;}
+        const T* end() const {return array + size;}
+
+/////////////////////////////////
+
+        float dist(const Array& other) const { //3 часть, задание 3
             if constexpr (!std::is_same_v<T, int>) throw std::bad_typeid("not an integer");
             if (this->size != other.size) throw std::invalid_argument("different sizes");
             float distance = 0;
