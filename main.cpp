@@ -3,21 +3,37 @@
 
 int main() {
 
-    Array<int> arr(15), arr1(15);
+    Array<int> arr(15), arr1(15), arr2(15);
 
-    for (int i = 0; i<15; ++i) { // в 3м задании здесь можно было использовать только сеттер и геттер, я дурашка
-        arr[i] = i + 10;
+    for (int i = 0; i < 15; ++i) {
+        arr[i] = i*4;
+        arr1[i] = i*2;
     }
 
-    std::cout << "first array: " << arr << std::endl;
+    std::cout << arr << "\n" << arr1 << "\n";
 
-    for (int i = 0; i<15; ++i) {
-        arr1[i] = i + 20;
+    std::cout << "the third element: " << arr[3] << std::endl;
+
+    std::cout << (arr==arr1 ? "arrays are equivalent" : "arrays are different") << std::endl;
+
+    arr += 1;
+    std::cout << "addition of a number 1: " << arr << "\n";
+
+    arr+=arr1;
+    std::cout << "two arrays addition: " << arr << std::endl;
+
+    for (const auto& i : arr) {
+        std::cout << i << ", ";
+    }
+    std::cout << std::endl;
+
+    for (auto& i : arr2) {
+        i = 1;
     }
 
-    std::cout << "second array: " << arr1 << std::endl;
+    std::cout << arr2;
+    
 
-    std::cout << "array distance: " << arr.dist(arr1) << std::endl;
 
     return 0;
 }

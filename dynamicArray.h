@@ -30,7 +30,7 @@ class Array {
                     return *this;
                 }
                 
-        }
+        };
 
     public:
         Array(int size) {
@@ -118,21 +118,17 @@ class Array {
             } else throw std::bad_typeid("not an integer");
         }
 
-        // работает как сеттер
-        // T& operator[](int index) {      // внутри такой конструкции нельзя сделать проверку как в сеттере
-        //     return array[index];
-        // }
-
         ArrayElProxy operator[](int index) {    // не константный оператор [] для присвоения через =
-            return ArrayElProxy(this*, index);  // используется класс прокси элемента для реализации проверок
+            return ArrayElProxy(*this, index);  // используется класс прокси элемента для реализации проверок
         }
 
         const T& operator[](int index) const {      //работает только как геттер
             if (index < 0 || index >= size)
                 throw std::out_of_range("out of array bounds");
-
             return array[index];
         }
+
+
 
         friend std::ostream& operator<<(std::ostream& out, const Array& array) { // 3 часть, задание 2 (вывод в терминал)
             for (int i = 0; i < array.size; ++i) {
@@ -142,10 +138,12 @@ class Array {
             return out;
         }
 
+/////////////////////////////////
+
         bool operator==(const Array other) const {    // операторы сравнения
             if (size != other.size) return false;
-            for (i : array) {
-                if !(array[i] == other.array[i]) return false
+            for (const auto& i : array) {
+                if (!(array[i] == other.array[i])) return false;
             }
             return true;
         }
@@ -154,20 +152,20 @@ class Array {
             return !(*this == other);
         }
 
-        Array& operator +=(const Array& other) {
-            static_assert(is_arithmetic_v<T>, "arithmetic type required for +=");
+        Array& operator+=(const Array& other) {
+            static_assert(std::is_arithmetic_v<T>, "arithmetic type required for +=");
             if (other.size < size) {
-                for (int i = 0; i < other.size; ++i) array[i] += added.array[i];
+                for (int i = 0; i < other.size; ++i) array[i] += other.array[i];
                 return *this;
             }
             for (int i = 0; i < size; ++i) array[i] += other.array[i];
             return *this;
         }
         
-        Array& operator -=(const Array& other) {
-            static_assert(is_arithmetic_v<T>, "arithmetic type required for -=");
+        Array& operator-=(const Array& other) {
+            static_assert(std::is_arithmetic_v<T>, "arithmetic type required for -=");
             if (other.size < size) {
-                for (int i = 0; i < other.size; ++i) array[i] -= added.array[i];
+                for (int i = 0; i < other.size; ++i) array[i] -= other.array[i];
                 return *this;
             }
             for (int i = 0; i < size; ++i) array[i] -= other.array[i];
@@ -193,6 +191,8 @@ class Array {
         // для константного Array типа "for (const auto& i : array)"
         const T* begin() const {return array;}
         const T* end() const {return array + size;}
+
+/////////////////////////////////
 
         float dist(const Array& other) const { //3 часть, задание 3
             if constexpr (!std::is_same_v<T, int>) throw std::bad_typeid("not an integer");
